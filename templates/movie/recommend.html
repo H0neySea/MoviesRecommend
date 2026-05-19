@@ -1,0 +1,403 @@
+{% extends 'movie/base.html' %}
+{% block content %}
+    <style>
+        /* 加载遮罩层 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* 加载动画 */
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .loading-spinner::before,
+        .loading-spinner::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+        }
+        .loading-spinner::before {
+            width: 100%;
+            height: 100%;
+            border: 4px solid var(--app-surface-2);
+            border-top-color: var(--app-primary);
+            animation: spin 1s linear infinite;
+        }
+        .loading-spinner::after {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border: 4px solid var(--app-surface-2);
+            border-bottom-color: var(--app-accent);
+            animation: spin 0.8s linear infinite reverse;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* 加载文字 */
+        .loading-text {
+            color: var(--app-text);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .loading-subtext {
+            color: var(--app-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        /* 计时器 */
+        .loading-timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--app-surface);
+            border: 1px solid var(--app-border);
+            border-radius: 999px;
+            padding: 10px 20px;
+        }
+        .loading-timer svg {
+            color: var(--app-accent);
+        }
+        .timer-value {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--app-accent);
+            min-width: 80px;
+        }
+        .timer-unit {
+            color: var(--app-muted);
+            font-size: 14px;
+        }
+        /* 算法信息卡片 */
+        .algorithm-info {
+            background: var(--app-surface);
+            border: 1px solid var(--app-border);
+            border-radius: var(--app-radius);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .algorithm-info-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .algorithm-info-icon svg {
+            color: #10b981;
+        }
+        .algorithm-info-content {
+            flex: 1;
+        }
+        .algorithm-info-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--app-text);
+            margin-bottom: 4px;
+        }
+        .algorithm-info-detail {
+            font-size: 13px;
+            color: var(--app-muted);
+        }
+        .algorithm-info-time {
+            font-size: 24px;
+            font-weight: 700;
+            color: #10b981;
+            text-align: right;
+        }
+        .algorithm-info-time span {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--app-muted);
+        }
+        /* 权重可视化 */
+        .weight-bar-container {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .weight-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--app-surface-2, #1e293b);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+        .weight-bar-cf {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 4px 0 0 4px;
+            transition: width 0.5s ease;
+        }
+        .weight-bar-cb {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            border-radius: 0 4px 4px 0;
+            transition: width 0.5s ease;
+        }
+        .weight-label {
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .weight-label-cf { color: #10b981; }
+        .weight-label-cb { color: #8b5cf6; }
+        .weight-value {
+            font-size: 11px;
+            color: var(--app-muted);
+            margin-left: 2px;
+        }
+        /* 用户特征指标 */
+        .user-metrics {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .user-metric {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--app-muted);
+        }
+        .user-metric-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .dot-activity { background: #f59e0b; }
+        .dot-concentration { background: #3b82f6; }
+    </style>
+
+    <!-- 加载遮罩层 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在分析你的观影偏好...</div>
+        <div class="loading-subtext">基于混合推荐算法计算推荐结果</div>
+        <div class="loading-timer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="timer-value" id="timerValue">0.00</span>
+            <span class="timer-unit">秒</span>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="container">
+        {% for message in messages %}
+            {% if message.tags == 'info' %}
+                <div class="alert alert-success" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -4px;">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="jumbotron" style="padding: 30px;">
+            <h1 style="font-size: 24px; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -6px; color: #e11d48;">
+                    <path d="M12 2v4"></path>
+                    <path d="m16.2 7.8 2.9-2.9"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m16.2 16.2 2.9 2.9"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.9 19.1 2.9-2.9"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="m4.9 4.9 2.9 2.9"></path>
+                </svg>
+                为你推荐
+            </h1>
+            <p style="margin: 0;">基于混合推荐算法，根据你的观影偏好精选的 10 部电影</p>
+        </div>
+
+        {% if movies %}
+            <!-- 算法信息卡片 -->
+            <div class="algorithm-info">
+                <div class="algorithm-info-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <div class="algorithm-info-content">
+                    {% if strategy == 'cold_start_popularity' %}
+                        <div class="algorithm-info-title">冷启动 - 热门推荐</div>
+                        <div class="algorithm-info-detail">新用户模式：为你精选热门高分电影，涵盖多种类型</div>
+                    {% elif strategy == 'cold_start_content' %}
+                        <div class="algorithm-info-title">冷启动 - 内容推荐</div>
+                        <div class="algorithm-info-detail">稀疏用户模式：基于你已评分电影的内容特征进行推荐</div>
+                    {% elif strategy == 'hybrid_moderate' %}
+                        <div class="algorithm-info-title">混合推荐算法（协同过滤 + 内容推荐）</div>
+                        <div class="algorithm-info-detail">动态加权融合：根据你的活跃度和偏好集中度自适应调整权重</div>
+                    {% else %}
+                        <div class="algorithm-info-title">混合推荐算法（协同过滤 + 内容推荐）</div>
+                        <div class="algorithm-info-detail">动态加权融合：充足的评分数据使协同过滤更加精准</div>
+                    {% endif %}
+                    <!-- 权重可视化条 -->
+                    <div class="weight-bar-container">
+                        <span class="weight-label weight-label-cf">CF<span class="weight-value">{{ w_cf|floatformat:2 }}</span></span>
+                        <div class="weight-bar">
+                            <div class="weight-bar-cf" style="width: {{ w_cf|floatformat:0 }}%;"></div>
+                            <div class="weight-bar-cb" style="width: {{ w_cb|floatformat:0 }}%;"></div>
+                        </div>
+                        <span class="weight-label weight-label-cb">CB<span class="weight-value">{{ w_cb|floatformat:2 }}</span></span>
+                    </div>
+                    <!-- 用户特征指标 -->
+                    <div class="user-metrics">
+                        <div class="user-metric">
+                            <span class="user-metric-dot dot-activity"></span>
+                            活跃度 {{ activity|floatformat:2 }}
+                        </div>
+                        <div class="user-metric">
+                            <span class="user-metric-dot dot-concentration"></span>
+                            偏好集中度 {{ concentration|floatformat:2 }}
+                        </div>
+                        <div class="user-metric">
+                            评分数 {{ rating_count }}
+                        </div>
+                    </div>
+                </div>
+                <div class="algorithm-info-time">
+                    {{ algorithm_time }}<span> ms</span>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 推荐电影列表 -->
+    {% for movie in movies %}
+        <div class="container movie-detail" style="padding-top: 0; margin-bottom: 20px;">
+            <div class="detail-layout" style="background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); padding: 24px;">
+                <div class="poster" style="width: 160px;">
+                    <a href="{% url 'movie:detail' movie.pk %}" class="movie-card" style="width: 100%;">
+                        <div class="poster_div">
+                            <img src="/static/movie/poster/{{ movie.imdb_id }}.jpg" alt="{{ movie.name }}" style="height: 240px;">
+                        </div>
+                    </a>
+                </div>
+                <div class="info" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                    <p style="font-size: 18px; border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">
+                        <a href="{% url 'movie:detail' movie.pk %}" style="color: var(--app-text); text-decoration: none;">{{ movie.name }}</a>
+                        <span style="margin-left: 10px;">
+                            {% for foo in movie.get_score_int_range %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                </svg>
+                            {% endfor %}
+                        </span>
+                        <strong style="font-size: 16px !important;">{{ movie.get_score }}</strong>
+                    </p>
+                    <p style="font-size: 13px; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                        {{ movie.intro }}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 8px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">类型：</strong>
+                        {% for genre in movie.get_genre %}
+                            <a href="{% url 'movie:tag' %}?genre={{ genre }}">{{ genre }}</a>
+                            {% if not forloop.last %}<span style="color: #475569; margin: 0 4px;">|</span>{% endif %}
+                        {% endfor %}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 8px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">导演：</strong>{{ movie.director }}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 8px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">主演：</strong>{{ movie.actors|truncatechars:60 }}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 0;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">时长：</strong>{{ movie.time }}
+                        <span style="margin-left: 20px;"><strong style="color: #64748b !important; font-size: 13px !important;">上映：</strong>{{ movie.release_time }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if not movies %}
+        <div class="container">
+            <div class="alert alert-info" style="text-align: center; padding: 60px 20px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px; opacity: 0.5;">
+                    <path d="M12 2v4"></path>
+                    <path d="m16.2 7.8 2.9-2.9"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m16.2 16.2 2.9 2.9"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.9 19.1 2.9-2.9"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="m4.9 4.9 2.9 2.9"></path>
+                </svg>
+                <p style="margin: 0 0 16px; font-size: 16px;">暂无推荐结果</p>
+                <p style="margin: 0 0 20px; font-size: 14px; color: #64748b;">请先为一些电影评分，系统将根据你的偏好生成推荐</p>
+                <a href="{% url 'movie:hot' %}" style="display: inline-block; padding: 10px 24px; background: linear-gradient(135deg, #10b981, #059669); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">
+                    浏览热门电影，开始评分
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <script>
+        // 加载计时器
+        (function() {
+            var startTime = Date.now();
+            var timerEl = document.getElementById('timerValue');
+            var overlayEl = document.getElementById('loadingOverlay');
+            var serverTime = {{ algorithm_time|default:"0" }};
+
+            // 更新计时器显示
+            function updateTimer() {
+                var elapsed = (Date.now() - startTime) / 1000;
+                timerEl.textContent = elapsed.toFixed(2);
+            }
+
+            // 每 10ms 更新一次
+            var timerInterval = setInterval(updateTimer, 10);
+
+            // 页面加载完成后隐藏遮罩
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    clearInterval(timerInterval);
+                    // 显示服务器端算法耗时
+                    if (serverTime > 0) {
+                        timerEl.textContent = (serverTime / 1000).toFixed(2);
+                    }
+                    // 淡出遮罩
+                    setTimeout(function() {
+                        overlayEl.classList.add('hidden');
+                    }, 300);
+                }, 200);
+            });
+        })();
+    </script>
+{% endblock %}

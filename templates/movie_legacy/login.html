@@ -1,0 +1,63 @@
+{% extends 'movie/base.html' %}
+{% block content %}
+    <div class="container">
+        <form class="form-signin" action="" method="post">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #e11d48, #be123c); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h2 class="form-signin-heading">欢迎回来</h2>
+                <p style="color: #94a3b8; font-size: 14px; margin: 0;">登录以获取个性化电影推荐</p>
+            </div>
+
+            <div class="form-group">
+                <label for="inputName" style="color: #94a3b8; font-size: 13px; font-weight: 500; margin-bottom: 8px; display: block;">用户名</label>
+                <input type="text" id="inputName" class="form-control" placeholder="请输入用户名" name="name" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="inputPassword" style="color: #94a3b8; font-size: 13px; font-weight: 500; margin-bottom: 8px; display: block;">密码</label>
+                <input type="password" id="inputPassword" class="form-control" placeholder="请输入密码" name="password" required>
+            </div>
+
+            <div class="checkbox" style="margin: 20px 0;">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" value="1" name="remember" style="margin-right: 10px;">
+                    记住登录状态
+                </label>
+            </div>
+
+            <button class="btn btn-lg btn-primary btn-block" type="submit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -3px;">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" x2="3" y1="12" y2="12"></line>
+                </svg>
+                登录
+            </button>
+
+            <p style="text-align: center; margin-top: 24px; color: #64748b; font-size: 14px;">
+                还没有账号？
+                <a href="{% url 'movie:register' %}" style="font-weight: 600;">立即注册</a>
+            </p>
+        </form>
+    </div>
+
+    <div class="container" style="max-width: 400px;">
+        {% for message in messages %}
+            {% if message.tags == 'info' %}
+                <div class="alert alert-info" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -4px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endblock %}

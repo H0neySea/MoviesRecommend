@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Django电影推荐系统</title>
+    <link rel="shortcut icon" href="{% static 'movie/favicon1.ico' %}"/>
+    <link rel="bookmark" href="{% static 'movie/favicon1.ico' %}"/>
+    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modern.css' %}">
+</head>
+<body class="landing">
+    <div class="landing-hero">
+        <h1>基于用户的协同过滤算法的<br>电影推荐系统</h1>
+        <a href="{% url 'movie:index' %}" class="btn btn-lg btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -4px;">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            进入系统
+        </a>
+
+        <div style="margin-top: 50px; display: flex; justify-content: center; gap: 40px; flex-wrap: wrap;">
+            <div style="text-align: center;">
+                <div style="font-size: 32px; font-weight: 700; color: #e11d48;">9,742</div>
+                <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">电影数量</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 32px; font-weight: 700; color: #f59e0b;">610</div>
+                <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">活跃用户</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 32px; font-weight: 700; color: #10b981;">100K+</div>
+                <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">评分记录</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="landing-footer">
+        <p>
+            <span>222090428王珊珊</span>
+            <a href="/admin">管理员入口</a>
+        </p>
+    </div>
+
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+</body>
+</html>

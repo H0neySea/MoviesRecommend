@@ -1,0 +1,89 @@
+{% extends 'movie/base.html' %}
+{% block content %}
+    <!-- 页面标题 -->
+    <div class="container">
+        <div class="jumbotron" style="padding: 30px;">
+            <h1 style="font-size: 24px; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -6px; color: #f59e0b;">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                </svg>
+                热门电影
+            </h1>
+            <p style="margin: 0;">评分最高的 100 部电影，发现经典佳作</p>
+        </div>
+    </div>
+
+    <!-- 电影列表 -->
+    <div class="container">
+        <div class="movie-grid">
+            {% for movie in movies %}
+                <a href="{% url 'movie:detail' movie.pk %}" class="movie-card">
+                    <div class="poster_div">
+                        <img src="/static/movie/poster/{{ movie.imdb_id }}.jpg" alt="{{ movie.name }}" loading="lazy">
+                    </div>
+                    <p>
+                        <span>{{ movie.name }}</span>
+                        <strong>{{ movie.get_score }}</strong>
+                    </p>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 分页 -->
+    <nav class="container">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li><a href="{% url 'movie:hot' %}?p={{ page_obj.previous_page_number }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                    上一页
+                </a></li>
+            {% else %}
+                <li class="disabled"><a href="javascript:void(0);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                    上一页
+                </a></li>
+            {% endif %}
+
+            {% if left_has_more %}
+                <li><a href="{% url 'movie:hot' %}?p=1">1</a></li>
+                <li class="disabled"><a href="javascript:void(0)">...</a></li>
+            {% endif %}
+
+            {% for left_page in left_pages %}
+                <li><a href="{% url 'movie:hot' %}?p={{ left_page }}">{{ left_page }}</a></li>
+            {% endfor %}
+
+            <li class="active"><a href="javascript:void(0);">{{ current_page }}</a></li>
+
+            {% for right_page in right_pages %}
+                <li><a href="{% url 'movie:hot' %}?p={{ right_page }}">{{ right_page }}</a></li>
+            {% endfor %}
+
+            {% if right_has_more %}
+                <li class="disabled"><a href="javascript:void(0)">...</a></li>
+                <li><a href="{% url 'movie:hot' %}?p={{ paginator.num_pages }}">{{ paginator.num_pages }}</a></li>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <li><a href="{% url 'movie:hot' %}?p={{ page_obj.next_page_number }}">
+                    下一页
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </a></li>
+            {% else %}
+                <li class="disabled"><a href="javascript:void(0);">
+                    下一页
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}

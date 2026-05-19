@@ -1,0 +1,169 @@
+{% extends 'movie/base.html' %}
+{% block content %}
+    <!-- 分类标签 -->
+    <div class="container">
+        <div class="jumbotron" style="padding: 30px;">
+            <h1 style="font-size: 24px; margin-bottom: 16px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -6px; color: #e11d48;">
+                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+                </svg>
+                电影分类
+            </h1>
+            <ul class="nav nav-pills">
+                <li role="presentation" class="{% if not genre %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}">全部</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Action' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Action">动作</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Comedy' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Comedy">喜剧</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Drama' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Drama">剧情</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Romance' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Romance">爱情</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Sci-Fi' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Sci-Fi">科幻</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Horror' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Horror">恐怖</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Thriller' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Thriller">惊悚</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Animation' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Animation">动画</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Adventure' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Adventure">冒险</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Fantasy' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Fantasy">奇幻</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Crime' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Crime">犯罪</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Mystery' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Mystery">悬疑</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'War' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=War">战争</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Documentary' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Documentary">纪录片</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Musical' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Musical">音乐剧</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Music' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Music">音乐</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Family' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Family">家庭</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Biography' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Biography">传记</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'History' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=History">历史</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Western' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Western">西部</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Sport' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Sport">运动</a>
+                </li>
+                <li role="presentation" class="{% if genre == 'Film-Noir' %}active{% endif %}">
+                    <a href="{% url 'movie:tag' %}?genre=Film-Noir">黑色电影</a>
+                </li>
+            </ul>
+        </div>
+
+        {% if genre %}
+            <div class="alert alert-info" role="alert" style="display: flex; align-items: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px;">
+                    <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path>
+                    <path d="M7 7h.01"></path>
+                </svg>
+                当前分类：<strong style="margin-left: 6px; color: #60a5fa;">{{ genre }}</strong>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 电影列表 -->
+    <div class="container">
+        <div class="movie-grid">
+            {% for movie in movies %}
+                <a href="{% url 'movie:detail' movie.pk %}" class="movie-card">
+                    <div class="poster_div">
+                        <img src="/static/movie/poster/{{ movie.imdb_id }}.jpg" alt="{{ movie.name }}" loading="lazy">
+                    </div>
+                    <p>
+                        <span>{{ movie.name }}</span>
+                        <strong>{{ movie.get_score }}</strong>
+                    </p>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 分页 -->
+    <nav class="container">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p={{ page_obj.previous_page_number }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                    上一页
+                </a></li>
+            {% else %}
+                <li class="disabled"><a href="javascript:void(0);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                    上一页
+                </a></li>
+            {% endif %}
+
+            {% if left_has_more %}
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p=1">1</a></li>
+                <li class="disabled"><a href="javascript:void(0)">...</a></li>
+            {% endif %}
+
+            {% for left_page in left_pages %}
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p={{ left_page }}">{{ left_page }}</a></li>
+            {% endfor %}
+
+            <li class="active"><a href="javascript:void(0);">{{ current_page }}</a></li>
+
+            {% for right_page in right_pages %}
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p={{ right_page }}">{{ right_page }}</a></li>
+            {% endfor %}
+
+            {% if right_has_more %}
+                <li class="disabled"><a href="javascript:void(0)">...</a></li>
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p={{ paginator.num_pages }}">{{ paginator.num_pages }}</a></li>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <li><a href="{% url 'movie:tag' %}?genre={{ genre }}&p={{ page_obj.next_page_number }}">
+                    下一页
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </a></li>
+            {% else %}
+                <li class="disabled"><a href="javascript:void(0);">
+                    下一页
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}

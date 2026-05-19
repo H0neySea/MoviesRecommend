@@ -1,0 +1,138 @@
+{% extends 'movie/base.html' %}
+{% load static %}
+{% block content %}
+    <script src="{% static 'layer/layer.js' %}"></script>
+
+    <!-- 页面标题 -->
+    <div class="container">
+        {% for message in messages %}
+            {% if message.tags == 'info' %}
+                <div class="alert alert-success" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -4px;">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="jumbotron" style="padding: 30px;">
+            <h1 style="font-size: 24px; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -6px; color: #10b981;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                评分历史
+            </h1>
+            <p style="margin: 0;">你评价过的所有电影记录</p>
+        </div>
+    </div>
+
+    <!-- 评分历史列表 -->
+    {% for rating in ratings %}
+        <div class="container movie-detail" style="padding-top: 0; margin-bottom: 20px;">
+            <div class="detail-layout" style="background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); padding: 24px;">
+                <div class="poster" style="width: 140px;">
+                    <a href="{% url 'movie:detail' rating.movie.pk %}" class="movie-card" style="width: 100%;">
+                        <div class="poster_div">
+                            <img src="/static/movie/poster/{{ rating.movie.imdb_id }}.jpg" alt="{{ rating.movie.name }}" style="height: 200px;">
+                        </div>
+                    </a>
+                </div>
+                <div class="info" style="background: transparent; border: none; padding: 0; box-shadow: none; flex: 1;">
+                    <p style="font-size: 18px; border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">
+                        <a href="{% url 'movie:detail' rating.movie.pk %}" style="color: var(--app-text); text-decoration: none;">{{ rating.movie.name }}</a>
+                        <span style="margin-left: 10px; font-size: 13px; color: #64748b;">
+                            平均分：
+                            {% for foo in rating.movie.get_score_int_range %}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                </svg>
+                            {% endfor %}
+                            <strong style="font-size: 14px !important;">{{ rating.movie.get_score }}</strong>
+                        </span>
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 8px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">主演：</strong>{{ rating.movie.actors|truncatechars:50 }}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 8px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">类型：</strong>
+                        {% for genre in rating.movie.get_genre %}
+                            <a href="{% url 'movie:tag' %}?genre={{ genre }}">{{ genre }}</a>
+                            {% if not forloop.last %}<span style="color: #475569; margin: 0 4px;">|</span>{% endif %}
+                        {% endfor %}
+                    </p>
+                    <p style="font-size: 13px; margin-bottom: 16px;">
+                        <strong style="color: #64748b !important; font-size: 13px !important;">时长：</strong>{{ rating.movie.time }}
+                    </p>
+
+                    <!-- 我的评分区域 -->
+                    <div style="background: var(--app-bg-secondary); border-radius: var(--app-radius-sm); padding: 16px; margin-top: 8px;">
+                        <p style="margin: 0 0 8px; font-size: 14px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -3px;">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            <strong style="color: #f8fafc !important; font-size: 14px !important;">我的评分：</strong>
+                            <span style="color: #f59e0b; font-weight: 700; font-size: 18px; margin-left: 4px;">{{ rating.score }}</span>
+                        </p>
+                        {% if rating.comment %}
+                            <p style="margin: 0; font-size: 13px; color: #94a3b8;">
+                                <strong style="color: #64748b !important; font-size: 13px !important;">我的评论：</strong>{{ rating.comment }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- 删除按钮 -->
+                    <button type="button" class="btn btn-default" style="margin-top: 16px; color: #f87171; border-color: rgba(248, 113, 113, 0.3);"
+                            onclick="confirm_delete('{% url 'movie:delete_record' rating.movie.id %}')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -3px;">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                            <line x1="10" x2="10" y1="11" y2="17"></line>
+                            <line x1="14" x2="14" y1="11" y2="17"></line>
+                        </svg>
+                        删除评分
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if not ratings %}
+        <div class="container">
+            <div class="alert alert-info" style="text-align: center; padding: 60px 20px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px; opacity: 0.5;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <p style="margin: 0 0 16px; font-size: 16px;">暂无评分记录</p>
+                <p style="margin: 0; font-size: 14px; color: #64748b;">浏览电影并为它们评分，你的记录将显示在这里</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <script>
+        function confirm_delete(url) {
+            layer.open({
+                title: "确认删除",
+                content: "确认删除这条评分记录吗？",
+                btn: ['确认', '取消'],
+                yes: function (index, layero) {
+                    location.href = url;
+                },
+                btn2: function (index, layero) {
+                    layer.close(index);
+                }
+            });
+        }
+
+        window.onkeyup = function (ev) {
+            var key = ev.keyCode || ev.which;
+            if (key == 27) {
+                layer.closeAll();
+            }
+        }
+    </script>
+{% endblock %}

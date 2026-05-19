@@ -1,0 +1,29 @@
+django==3.1.14
+asgiref
+pymysql
+pytz==2025.2
+setuptools
+sqlparse
+typing_extensions
+wheel
+requests
+
+uv run manage.py runserver 0.0.0.0:8000
+
+# Django框架
+# model数据模型层 模型类对应数据库表
+# template 视图模板层html文件
+# view 业务视图层
+
+# Movie_recommendation_system主模块 配置文件
+# movie实现功能
+# static图片 css
+# templates页面
+# manage.py项目入口
+
+# .venv\Scripts\activate
+# python manage.py runserver 0.0.0.0:8000
+
+# 在数据库中生成对应数据表：
+# python manage.py makemigrations   #生成迁移文件
+# python manage.py migrate  #运行迁移文件
